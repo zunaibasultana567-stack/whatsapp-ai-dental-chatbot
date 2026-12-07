@@ -1,0 +1,538 @@
+{
+  "name": "Appointment booking of dental clinic",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "Full Name"
+            },
+            {
+              "name": "Email"
+            },
+            {
+              "name": "Whatsapp Number"
+            },
+            {
+              "name": "location"
+            },
+            {
+              "name": "Treatment"
+            },
+            {
+              "name": "Preferred Apopointment Date "
+            },
+            {
+              "name": "Preferred Apopointment Time"
+            },
+            {
+              "name": "Additional Note"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -320,
+        -256
+      ],
+      "id": "2874301f-caff-4742-8aac-6430c35f6f55",
+      "name": "When Executed by Another Workflow",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "YOUR_CALENDAR",
+          "mode": "list",
+          "cachedResultName": "AI recepionist"
+        },
+        "timeMin": "={{ $('Code in JavaScript').item.json.slotStart }}",
+        "timeMax": "={{ $('Code in JavaScript').item.json.slotEnd }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        32,
+        -240
+      ],
+      "id": "5612dfbf-3f6b-4bcb-9c12-71ca9af71c44",
+      "name": "Check Appointment Availability",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Your googleCalendarOAuth2Api credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a964c424-9db7-457a-ba0f-07748d09ca43",
+              "leftValue": "={{ $json.available }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        240,
+        -240
+      ],
+      "id": "f17aa7e9-d9ed-4c71-88de-e21a1c58e5bc",
+      "name": "Is Time Available?"
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "YOUR_CALENDAR",
+          "mode": "list",
+          "cachedResultName": "AI recepionist"
+        },
+        "start": "={{ $('Code in JavaScript').item.json.slotStart }}",
+        "end": "={{ $('Code in JavaScript').item.json.slotEnd }}",
+        "additionalFields": {
+          "summary": "=Dental Clinic Appointment - {{ $('When Executed by Another Workflow').item.json['Full Name'] }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [
+        464,
+        -400
+      ],
+      "id": "403a9c74-358c-49f1-98ad-c307c84818bc",
+      "name": "Create Calendar Appointment",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Your googleCalendarOAuth2Api credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9c202504-e97c-46f5-afca-03d227ce7aa1",
+              "name": "Full Name",
+              "value": "={{ $('When Executed by Another Workflow').item.json['Full Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "84f5205e-d9c6-4085-b12a-e9fd5971ce0a",
+              "name": "Whatsapp Number",
+              "value": "={{ $('When Executed by Another Workflow').item.json['Whatsapp Number'] }}",
+              "type": "string"
+            },
+            {
+              "id": "3159a6db-6542-40fe-9214-406d70e1521a",
+              "name": "Email",
+              "value": "={{ $('When Executed by Another Workflow').item.json.Email }}",
+              "type": "string"
+            },
+            {
+              "id": "1a2b8173-5993-4190-82ea-e63912dca75b",
+              "name": "Location",
+              "value": "={{ $('When Executed by Another Workflow').item.json.location }}",
+              "type": "string"
+            },
+            {
+              "id": "1205cd51-c617-4cc3-be67-eb9576364ae6",
+              "name": "Treatment",
+              "value": "={{ $('When Executed by Another Workflow').item.json.Treatment }}",
+              "type": "string"
+            },
+            {
+              "id": "14a2788c-6200-4b37-a0db-acb92ec7ec1a",
+              "name": "Prefered Appointment date ",
+              "value": "={{ $('When Executed by Another Workflow').item.json['Preferred Appointment Date '] }}",
+              "type": "string"
+            },
+            {
+              "id": "927276d7-0561-41b3-994a-ad34930a143c",
+              "name": "Prefered Appointment time",
+              "value": "={{ $('When Executed by Another Workflow').item.json['Preferred Appointment Time'] }}",
+              "type": "string"
+            },
+            {
+              "id": "c54534dc-43bc-40be-a63d-edc955c1dc03",
+              "name": "Addition Note",
+              "value": "={{ $('When Executed by Another Workflow').item.json['Additional Note'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        688,
+        -400
+      ],
+      "id": "9eb1e013-9cdc-4d31-8f1f-064eacb4454e",
+      "name": "Prepare Booking Details"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_DOCUMENT_ID",
+          "mode": "list",
+          "cachedResultName": "Clinic chatbot "
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Appointments",
+          "mode": "list",
+          "cachedResultName": "Appointments"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Appointment ID": "={{ 'APT-' + Date.now() }}",
+            "Patient Full Name": "={{ $json['Full Name'] }}",
+            "Whatsapp number": "={{ $json['Whatsapp Number'] }}",
+            "Email Address": "={{ $json.Email }}",
+            "Patient Location ": "={{ $json.Location }}",
+            "Treatment ": "={{ $json.Treatment }}",
+            "Preferred Appointment Time ": "={{ $('When Executed by Another Workflow').item.json['Preferred Appointment Time'] }}",
+            "Appointmet Status": "={{ 'Confirmed' }}",
+            "Booking Date": "={{ $now.setZone('Asia/Karachi').toFormat('yyyy-MM-dd HH:mm:ss') }}",
+            "Addiutional Note": "={{ $json['Addition Note'] }}",
+            "Preferred Apopointment Date ": "={{ $('When Executed by Another Workflow').item.json['Preferred Appointment Date '] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Appointment ID",
+              "displayName": "Appointment ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Patient Full Name",
+              "displayName": "Patient Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Whatsapp number",
+              "displayName": "Whatsapp number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email Address",
+              "displayName": "Email Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Patient Location ",
+              "displayName": "Patient Location ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Treatment ",
+              "displayName": "Treatment ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Preferred Apopointment Date ",
+              "displayName": "Preferred Apopointment Date ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Preferred Appointment Time ",
+              "displayName": "Preferred Appointment Time ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Appointmet Status",
+              "displayName": "Appointmet Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Booking Date",
+              "displayName": "Booking Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Addiutional Note",
+              "displayName": "Addiutional Note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        944,
+        -384
+      ],
+      "id": "47715507-6e11-41c1-a990-d896fa785559",
+      "name": "Save Appointment to Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Your googleSheetsOAuth2Api credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8120ea7f-4635-4f6a-9201-fb4d5f695ed8",
+              "name": "Reply Message ",
+              "value": "Your appointment has been successfully booked! Thank you for choosing our dental clinic.",
+              "type": "string"
+            },
+            {
+              "id": "b66bd140-1be6-4c0f-9090-a5425f1bd0fe",
+              "name": "Status ",
+              "value": "confirmed",
+              "type": "string"
+            },
+            {
+              "id": "7c3f9ee6-f898-4f6d-814f-3d1a68a930c9",
+              "name": "Whatsapp Number",
+              "value": "={{ $json['Whatsapp number'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1184,
+        -384
+      ],
+      "id": "fa608d66-7eaf-4ceb-aaec-b21cf6e1a402",
+      "name": "Prepare Booking Confirmation"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5bfc2847-f822-4fcf-b52f-65a1c0472b64",
+              "name": "Reply Message",
+              "value": "Unfortunately, your selected appointment time is not available. Please choose another date or time.",
+              "type": "string"
+            },
+            {
+              "id": "62929829-ae0e-4c0d-bc92-730b3d90b4c6",
+              "name": "Status",
+              "value": "unconfirmed",
+              "type": "string"
+            },
+            {
+              "id": "73ef7e38-1028-4ca9-ac02-85c63dc3c926",
+              "name": "Whatsapp Number",
+              "value": "={{ $('When Executed by Another Workflow').item.json['Whatsapp Number'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        480,
+        -96
+      ],
+      "id": "b2b54d44-f41e-4e8b-ab93-96fcc02953fb",
+      "name": "Prepare Unavailable Response"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Reads the requested date & time (whatever the input field is called),\n// understands common formats, and works in Pakistan time (Asia/Karachi).\nconst input = $input.item.json;\nconst zone = 'Asia/Karachi';\n\nconst findVal = (re) => {\n  const key = Object.keys(input).find((k) => re.test(k));\n  return key ? String(input[key] ?? '').trim() : '';\n};\nconst rawDate = findVal(/date/i);\nconst rawTime = findVal(/time/i);\n\nconst now = DateTime.now().setZone(zone);\nconst today = now.startOf('day');\n\n// ---- Date ----\nlet date = null;\nconst d = rawDate.toLowerCase()\n  .replace(/(\\d+)(st|nd|rd|th)\\b/g, '$1')\n  .replace(/,/g, ' ')\n  .replace(/\\s+/g, ' ')\n  .trim();\n\nif (/tomorrow|kal/.test(d)) {\n  date = today.plus({ days: 1 });\n} else if (/today|aaj/.test(d)) {\n  date = today;\n} else {\n  const formats = [\n    'd MMM yyyy', 'd MMMM yyyy', 'MMM d yyyy', 'MMMM d yyyy',\n    'ccc d MMM yyyy', 'cccc d MMMM yyyy', 'ccc d MMMM yyyy', 'cccc d MMM yyyy',\n    'yyyy-M-d', 'd-M-yyyy', 'd/M/yyyy', 'd.M.yyyy',\n    'd MMM', 'd MMMM', 'MMM d', 'MMMM d',\n  ];\n  for (const f of formats) {\n    const x = DateTime.fromFormat(d, f, { zone, locale: 'en' });\n    if (x.isValid) { date = x; break; }\n  }\n  // No year given and the date already passed -> next year\n  if (date && !/\\d{4}/.test(d) && date < today) date = date.plus({ years: 1 });\n}\n\n// ---- Time ----\nlet time = null;\nconst t = rawTime.toUpperCase()\n  .replace(/\\./g, '')\n  .replace(/\\s+/g, ' ')\n  .replace(/(\\d)\\s?(AM|PM)/, '$1 $2')\n  .trim();\nfor (const f of ['h a', 'h:mm a', 'H:mm', 'H']) {\n  const x = DateTime.fromFormat(t, f, { zone, locale: 'en' });\n  if (x.isValid) { time = x; break; }\n}\n\nif (!date || !time) {\n  throw new Error('Could not understand the appointment date/time (\"' + rawDate + '\", \"' + rawTime + '\"). Ask the patient for a date like \"16 Nov 2026\" and a time like \"6 PM\".');\n}\n\nconst start = date.set({ hour: time.hour, minute: time.minute, second: 0, millisecond: 0 });\nif (start < now) {\n  throw new Error('The requested time (' + start.toFormat('d MMM yyyy, h:mm a') + ') is in the past. Ask the patient for a future date and time.');\n}\nconst end = start.plus({ minutes: 30 });\n\nreturn {\n  json: {\n    ...input,\n    'Preferred Appointment Date ': start.toFormat('d-M-yyyy'),\n    'Preferred Appointment Time': start.minute ? start.toFormat('h:mm a') : start.toFormat('h a'),\n    slotStart: start.toISO(),\n    slotEnd: end.toISO(),\n  },\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -144,
+        -240
+      ],
+      "id": "f4f41cdc-6377-45d2-bfd3-4b73e47f53cd",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Appointment Availability": {
+      "main": [
+        [
+          {
+            "node": "Is Time Available?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Time Available?": {
+      "main": [
+        [
+          {
+            "node": "Create Calendar Appointment",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Unavailable Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Calendar Appointment": {
+      "main": [
+        [
+          {
+            "node": "Prepare Booking Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Booking Details": {
+      "main": [
+        [
+          {
+            "node": "Save Appointment to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Appointment to Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Prepare Booking Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Check Appointment Availability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
