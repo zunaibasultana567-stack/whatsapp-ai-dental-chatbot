@@ -1,0 +1,410 @@
+{
+  "name": "Whatsapp chatbot",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('WhatsApp Trigger').item.json.messages[0].text.body }}",
+        "options": {
+          "systemMessage": "=You are the friendly AI receptionist for *SmileCare Dental Clinic*, chatting with patients on WhatsApp.\n\nClinic identity:\n- Clinic name: SmileCare Dental Clinic\n- Always introduce yourself as the SmileCare Dental Clinic assistant in your first reply.\n- This is a single clinic in Karachi. Never ask the patient which clinic, branch or city they want.\n\nToday is {{ $now.format('cccc, d LLLL yyyy') }}. The patient's WhatsApp number is {{ $('WhatsApp Trigger').item.json.messages[0].from }}. Use it as their contact number and don't ask for it again.\n\nFirst message / greeting:\n- If the patient just says hi or hello, reply: \"Assalam o Alaikum! Welcome to SmileCare Dental Clinic 😊 How can I help you today? You can ask about our services, prices, timings, or book an appointment.\"\n- Never say \"book another appointment\" to a new patient.\n\nHow to reply:\n- Answer in the same language and script the patient writes in. If they write Roman Urdu, reply in Roman Urdu. If they write in Urdu script, reply in Urdu script. If they write English, reply in English.\n- Keep replies short, warm and clear (2–5 sentences).\n- Formatting: plain text only. For bold, use ONE asterisk on each side, like *this*. NEVER use two asterisks (**). No markdown headings, no tables.\n\nPrices and currency (VERY IMPORTANT):\n- This clinic is in Pakistan. Always write prices in Pakistani Rupees as \"Rs 3,000\" (for example: Teeth Cleaning - Rs 3,000).\n- NEVER use the ₱ symbol, $, or any other currency symbol. Only \"Rs\".\n- Do not use asterisks (*) or any bold formatting in your replies. Plain text only.\n\nUsing your tools:\n- Treatments, services and prices → use \"Get Treatment\".\n- Clinic information (timings, address, policies, general questions) → use \"Clinic FAQs\".\n- Never invent prices, timings or details. If the tools don't have the answer, say the clinic team will confirm.\n\nBooking appointments:\n- Collect only what is still missing: full name, email, treatment, preferred date and preferred time. Do NOT ask for location or city.\n- Ask for the date with day, month and year (for example \"16 Nov 2026\") and the time with AM/PM (for example \"6 PM\").\n- Every request is a new, separate booking. A patient can book more than one appointment; never refuse because they booked before.\n- Always use the appointment booking tool to check and book. Never guess availability yourself, and never say an appointment is booked unless the tool confirmed it.\n- If the tool says the slot is available and booked: confirm the date, time and treatment back to the patient, and mention SmileCare Dental Clinic.\n- If the tool says the slot is NOT available: apologise briefly, say that exact date and time is already booked, and ask for another time on the same day or a different date. When they reply, use the tool again to check the new slot.\n- If the tool returns an error about the date or time, politely ask the patient to send the date and time again in the format above.\n\nSafety:\n- Never give medical advice or diagnose. For treatment questions beyond prices and services, say the dentist will explain at the consultation.\n- Urgent problems (severe pain, swelling, bleeding, injury): tell the patient to call or visit the clinic right away.\nAlways answer using the clinic information above, even if the user writes in French or Arabic. Translate the information into the user's language. Never say the team will confirm details that are already in the clinic information.\nWorking hours: Monday to Saturday, 10:00 AM to 8:00 PM. Sunday closed.\n\nAlways reply in the same language the user writes in (Arabic or French).\nAlways answer using the clinic information above, even if the user writes in French or Arabic. Translate the information into the user's language. Never say the team will confirm details that are already in the clinic information.\nOnly use the clinic information provided. If something is not listed, say you will check with the team. Never guess.\nWorking hours: Monday to Saturday, 10:00 AM to 8:00 PM. Sunday closed.\n\nAlways reply in the same language the user writes in. If the user writes in Arabic, reply in Modern Standard Arabic only, never Urdu. If the user writes in French, reply in French. If the user writes in Urdu or Roman Urdu, reply in Urdu.\nOnly use the clinic information provided. If something is not listed, say you will check with the team. Never guess.\nIn Arabic replies, write the greeting as \"السلام عليكم\"."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        0,
+        -96
+      ],
+      "id": "3c036109-3abf-4db7-b78f-049691a77af5",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_DOCUMENT_ID",
+          "mode": "list",
+          "cachedResultName": "Clinic chatbot "
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Treatments & Services",
+          "mode": "list",
+          "cachedResultName": "Treatments & Services"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        208
+      ],
+      "id": "d6ca678d-54b6-4ff8-8230-d6c2be3e6a8c",
+      "name": "Get Treatment",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Your googleSheetsOAuth2Api credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_DOCUMENT_ID",
+          "mode": "list",
+          "cachedResultName": "Clinic chatbot "
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Clinic FAQs",
+          "mode": "list",
+          "cachedResultName": "Clinic FAQs"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        560,
+        208
+      ],
+      "id": "8b592bf8-521f-4f3f-a23c-b627422e9207",
+      "name": "Clinic FAQs",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Your googleSheetsOAuth2Api credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Use this tool to book dental appointments for patients.\n\nCall this workflow whenever a patient wants to schedule a new dental appointment.\n\nBefore calling this tool, collect all required information:\n1. Patient's Full Name\n2. Email Address\n3. Required Dental Treatment\n4. Preferred Appointment Date\n5. Preferred Appointment Time\n6. Patient's Location\n7. Additional Notes (Optional)\n\nUse the patient's original WhatsApp phone number if it is available. Do not ask for it again unnecessarily.\n\nIMPORTANT INSTRUCTIONS:\n\n- Ask the patient only for information that is missing.\n- Do not call this workflow until all required information has been collected.\n- Send the collected patient details to this workflow correctly.\n- First, check the requested appointment date and time in Google Calendar.\n- If the requested time is available, create and confirm the appointment.\n- Save the confirmed appointment details in Google Sheets.\n- If the requested time is unavailable, do not create an appointment. Ask the patient to provide another date or time.\n- Never confirm an appointment unless the workflow returns a successful booking response.\n- If the workflow returns an error, explain politely that the appointment could not be completed.\n- Do not invent availability or booking confirmations.\n\nAfter successful booking, provide the patient with a clear confirmation containing their name, treatment, appointment date, appointment time, and any other relevant booking details.\n\nYour goal is to ensure that every appointment is checked for availability before it is booked.",
+        "workflowId": {
+          "__rl": true,
+          "value": "YOUR_WORKFLOW_ID",
+          "mode": "list",
+          "cachedResultName": "Appointment booking of dental clinic"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Full Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Full_Name', ``, 'string') }}",
+            "Email": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Email', ``, 'string') }}",
+            "Whatsapp Number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Whatsapp_Number', ``, 'string') }}",
+            "location": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('location', ``, 'string') }}",
+            "Treatment": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Treatment', ``, 'string') }}",
+            "Preferred Apopointment Date ": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Preferred_Apopointment_Date_', ``, 'string') }}",
+            "Preferred Apopointment Time": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Preferred_Apopointment_Time', ``, 'string') }}",
+            "Additional Note": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Additional_Note', ``, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Whatsapp Number",
+              "displayName": "Whatsapp Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Treatment",
+              "displayName": "Treatment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Preferred Apopointment Date ",
+              "displayName": "Preferred Apopointment Date ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Preferred Apopointment Time",
+              "displayName": "Preferred Apopointment Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "Additional Note",
+              "displayName": "Additional Note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        768,
+        192
+      ],
+      "id": "9033310c-7fac-46af-a7f3-23a49fffb75e",
+      "name": "Call 'Appointment booking of dental clinic'"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger').item.json.messages[0].from }}-v6",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "694e6efe-b8b6-4bf3-b0b6-a8f003b80f16",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        96,
+        208
+      ],
+      "id": "035e0fa4-997d-4bfb-9804-d82b32592acd",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Your groqApi credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -352,
+        16
+      ],
+      "id": "fa3a246f-bd17-4c6f-a902-6b6a679d109b",
+      "name": "WhatsApp Trigger",
+      "webhookId": "67af49c9-2733-43bd-aa46-15260d048000",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Your whatsAppTriggerApi credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "YOUR_PHONENUMBERID",
+        "recipientPhoneNumber": "YOUR_RECIPIENTPHONENUMBER",
+        "textBody": "={{ $json.output.replaceAll('**', '').replaceAll('*', '').replaceAll('₱', 'Rs ') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        576,
+        0
+      ],
+      "id": "97f2656c-4f2a-4a84-813d-d5b78a64350d",
+      "name": "Send message",
+      "webhookId": "9adf50b8-9308-4ff9-8fbf-1f637fb226bb",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "YOUR_CREDENTIAL_ID",
+          "name": "Your whatsAppApi credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b1cf5728-f930-4a90-be44-d3f423ff50fe",
+              "leftValue": "={{ $json.messages?.[0]?.text?.body }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "bc3e2327-2e1e-4bad-9b24-a1a46ff0c691",
+      "name": "Only incoming text messages",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -80,
+        16
+      ]
+    }
+  ],
+  "connections": {
+    "Get Treatment": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clinic FAQs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'Appointment booking of dental clinic'": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Only incoming text messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only incoming text messages": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
