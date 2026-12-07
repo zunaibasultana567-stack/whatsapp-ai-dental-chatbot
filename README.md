@@ -1,5 +1,7 @@
 # 🦷 WhatsApp AI Chatbot for a Dental Clinic (n8n)
 
+![WhatsApp AI Dental Chatbot banner](whatsapp-banner.jpg)
+
 An AI receptionist that lives on **WhatsApp**. Patients message the clinic, and the bot answers questions about treatments and clinic FAQs and **books appointments** straight into Google Calendar and Google Sheets, 24/7.
 
 Built with **n8n**, the **WhatsApp Business Cloud API**, a **Groq LLM** AI agent, and **Google Workspace**.
@@ -45,6 +47,14 @@ Check availability in Google Calendar
    ├── Yes → Create calendar event → Save to Google Sheets → Send confirmation
    └── No  → Tell the patient the slot is taken
 ```
+
+### 🧩 Workflow in n8n
+
+![WhatsApp AI Dental Chatbot n8n workflow](whatsapp-workflow.png)
+
+## 🎬 Demo Video
+
+▶️ **[Watch the demo video](whatsapp-demo.mp4)**
 
 ## 🛠️ Tech Stack
 
