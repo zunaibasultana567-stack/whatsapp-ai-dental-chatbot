@@ -52,10 +52,6 @@ Check availability in Google Calendar
 
 ![WhatsApp AI Dental Chatbot n8n workflow](whatsapp-workflow.png)
 
-## 🎬 Demo Video
-
-▶️ **[Watch the demo video](whatsapp-demo.mp4)**
-
 ## 🛠️ Tech Stack
 
 | Tool | Used for |
